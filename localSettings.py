@@ -107,6 +107,11 @@ class LocalSettings:
         self.nativeBgColor = '#212529'
         self.inactiveAlpha = 60
 
+        self.ttsVoice = None
+        self.ttsPitch = 10
+        self.ttsRate = 10
+        self.announceItems = False
+
     def parse(settingsString):
         localSettings = json.loads(settingsString)
 

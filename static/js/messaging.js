@@ -67,6 +67,17 @@ function processCheckMessage(message) {
     }
 }
 
+function itemSpeakable(item) {
+    const bannedItems = ['RUPEE_COUNT'];
+    const bannedPrefixes = ['ITEM_', 'UNUSED_KEY'];
+    const bannedSuffixes = ['_CHECKED'];
+
+    return item.qty > 0
+           && !bannedItems.includes(item.id)
+           && !bannedPrefixes.some(prefix => item.id.startsWith(prefix))
+           && !bannedSuffixes.some(suffix => item.id.endsWith(suffix));
+}
+
 function processItemMessage(message) {
     if (!autotrackerFeatures.includes('items')) {
         console.log("Items feature disabled, ignoring")
@@ -79,6 +90,15 @@ function processItemMessage(message) {
     }
 
     for (const item of message.items) {
+        let speakableItems = message.items.filter(x => itemSpeakable(x));
+        if (localSettings.announceItems && message.diff && speakableItems.length <= 2 && itemSpeakable(item)) {
+            const speech = new SpeechSynthesisUtterance(`received ${item.id}`);
+            speech.voice = window.speechSynthesis.getVoices().find(x => x.name == localSettings.ttsVoice);
+            speech.pitch = localSettings.ttsPitch / 10;
+            speech.rate = localSettings.ttsRate / 10;
+            window.speechSynthesis.speak(speech);
+        }
+
         addItem(item.id, item.qty, false, false);
     }
 

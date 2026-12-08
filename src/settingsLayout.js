@@ -1406,5 +1406,110 @@ export function getLayout(args, argDescriptions, settings, graphicsDict, state) 
                 }),
             ],
         }), // Colors
+        new SettingsItem({
+            header: 'Text to Speech',
+            type: types.column,
+        }),
+        new SettingsItem({
+            type: types.column,
+            includeCol: false,
+            children: [
+                new SettingsItem({
+                    title: '',
+                    type: types.group,
+                    includeRow: false,
+                    colSize: '3',
+                    children: [
+                        new SettingsItem({
+                            title: 'Voice',
+                            type: types.dropdown,
+                            settingBase: 'settings',
+                            settingName: 'ttsVoice',
+                            options: Object.fromEntries(
+                                sortByKey(window.speechSynthesis.getVoices()
+                                              .filter(x => x.lang.startsWith('en'))
+                                          , x => x.name)
+                                .map(x => [x.name, x.name])
+                            )
+                        }),
+                        new SettingsItem({
+                            title: 'Test',
+                            type: types.button,
+                            action: () => {
+                                const utterThis = new SpeechSynthesisUtterance('This is a test, FEATHER, POWER_BRACELET');
+                                utterThis.voice = window.speechSynthesis.getVoices().find(x => x.name == state.settings.ttsVoice);
+                                utterThis.pitch = state.settings.ttsPitch / 10;
+                                utterThis.rate = state.settings.ttsRate / 10;
+                                window.speechSynthesis.speak(utterThis);
+                            },
+                            maxWidth: true,
+                        })
+                    ],
+                }),
+                new SettingsItem({
+                    title: '',
+                    type: types.group,
+                    includeRow: false,
+                    colSize: '3',
+                    children: [
+                        new SettingsItem({
+                            title: 'Pitch',
+                            type: types.slider,
+                            settingBase: 'settings',
+                            settingName: 'ttsPitch',
+                            min: 1,
+                            max: 20,
+                            step: 1,
+                        }),
+                        new SettingsItem({
+                            title: 'Rate',
+                            type: types.slider,
+                            settingBase: 'settings',
+                            settingName: 'ttsRate',
+                            min: 1,
+                            max: 20,
+                            step: 1,
+                        }),
+                    ],
+                }),
+                new SettingsItem({
+                    title: '',
+                    type: types.group,
+                    includeRow: false,
+                    colSize: '3',
+                    children: [
+                        new SettingsItem({
+                            title: 'Announce items',
+                            type: types.checkbox,
+                            settingBase: 'settings',
+                            settingName: 'announceItems',
+                        }),
+                    ],
+                }),
+                // new SettingsItem({
+                //     title: 'Customization info',
+                //     type: types.group,
+                //     includeRow: false,
+                //     colSize: 'auto',
+                //     children: [
+                //         new SettingsItem({
+                //             title: 'Default main items template',
+                //             type: types.link,
+                //             href: 'https://raw.githubusercontent.com/kbranch/Magpie/master/templates/mainitems/sevenbysix.html',
+                //         }),
+                //         new SettingsItem({
+                //             title: 'Default dungeon items template',
+                //             type: types.link,
+                //             href: 'https://raw.githubusercontent.com/kbranch/Magpie/master/templates/dungeonitems/default.html',
+                //         }),
+                //         new SettingsItem({
+                //             title: 'Custom layout documentation',
+                //             type: types.link,
+                //             href: 'https://github.com/kbranch/Magpie/blob/master/CustomItemLayouts.md',
+                //         }),
+                //     ],
+                // }),
+            ]
+        }), // Text to speech
     ]
 }
