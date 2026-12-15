@@ -10,3 +10,4 @@ mysql-connector-python
 pillow
 waitress
 setuptools
+pytest
