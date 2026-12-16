@@ -118,6 +118,7 @@ export function initGlobals(data) {
     }
 
     itemsByLocation = window.itemsByLocation;
+    alertModal = alertStore.show;
 
     window.rootPrefix = import.meta.env.VITE_API_URL;
     window.iconStyles = $('link#iconsSheet')[0].sheet;
