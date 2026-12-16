@@ -310,9 +310,6 @@ def renderCheckList():
             if key.isnumeric():
                 minibossMap[int(key)] = minibossMap[key]
                 del minibossMap[key]
-            
-        trackerLogic.patchRequirements()
-        trackerLogic.patchOverworlds()
 
         args = getArgs(values=argValues)
 

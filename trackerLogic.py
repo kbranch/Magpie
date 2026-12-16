@@ -4,7 +4,8 @@ import sys
 
 sys.path.append(os.path.abspath('LADXR/'))
 
-import logic
+import logic.main
+import logic.overworld
 from checkMetadata import checkMetadataTable, CheckMetadata
 from logic.location import Location
 from logic.requirements import AND, OR, COUNT, COUNTS, FOUND, RequirementsSettings
@@ -446,3 +447,6 @@ def buildLogic(args, worldSetup, requirements=None):
                     towerLoc.connections.append((plateauConnection[0], 'EAGLE_TOWER_OPENED'))
     
     return log
+
+patchRequirements()
+patchOverworlds()
