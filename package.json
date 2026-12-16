@@ -17,7 +17,8 @@
     "preview": "vite preview",
     "lint": "eslint . --ext .vue,.js,.jsx,.cjs,.mjs --fix --ignore-path .gitignore",
     "format": "prettier --write src/",
-    "watch": "npm-watch build"
+    "watch": "npm-watch build",
+    "test": "vitest run"
   },
   "dependencies": {
     "@textabledev/langs-flags-list": "^1.0.0",
@@ -42,6 +43,7 @@
     "eslint-plugin-vue": "^9.23.0",
     "prettier": "^3.6.2",
     "vite": "^7.2.1",
-    "vite-bundle-analyzer": "^1.2.3"
+    "vite-bundle-analyzer": "^1.2.3",
+    "vitest": "^5.1.2"
   }
 }

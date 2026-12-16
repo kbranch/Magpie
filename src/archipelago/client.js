@@ -2,6 +2,7 @@ import { itemMap, checkMap } from './tables';
 import { useStateStore } from '@/stores/stateStore';
 import { processMessage, alertModal, autotrackerIsConnected, setCheckContents, coordDict } from '@/moduleWrappers';
 import { Client, itemsHandlingFlags, } from "/node_modules/archipelago.js/dist/index.js";
+import { slotDataToArgs } from './args';
 
 let state;
 
@@ -21,6 +22,7 @@ export function archipelagoInit() {
     window.archipelagoConnect = archipelagoConnect;
     window.archipelagoDisconnect = archipelagoDisconnect;
     window.archipelagoClient = client;
+    window.slotDataToArgs = slotDataToArgs;
 }
 
 function clearApHints() {

@@ -198,121 +198,8 @@ function processLocationMessage(message) {
 
 function processSlotDataMessage(message) {
     let slotData = message.slot_data;
-    const flagLookup = {
-        'logic': 'logic',
-        'goal': 'goal',
-        'instrument_count': 'goal',
-        'shuffle_nightmare_keys': 'nightmare_keys',
-        'shuffle_small_keys': 'dungeon_keys',
-        'shuffle_maps': 'shuffle_maps',
-        'shuffle_compasses': 'shuffle_compasses',
-        'shuffle_stone_beaks': 'dungeon_beaks',
-        'shuffle_instruments': 'instruments',
-        'tradequest': 'tradequest',
-        'rooster': 'rooster',
-        'experimental_dungeon_shuffle': 'dungeonshuffle',
-        'experimental_entrance_shuffle': 'entranceshuffle',
-        'dungeon_shuffle': 'dungeonshuffle',
-        'entrance_shuffle': 'entranceshuffle',
-        'shuffle_junk': 'shufflejunk',
-        'shuffle_annoying': 'shuffleannoying',
-        'shuffle_water': 'shufflewater',
-        'random_start_location': 'randomstartlocation',
-        'hard_mode': 'hardmode',
-        'overworld': 'openmabe',
-        'pre_release': 'prerelease',
-    };
-    const valueLookup = {
-        'logic': {
-            'normal': '',
-        },
-        'goal': {
-            'instruments': null,
-            'specific': null,
-        },
-        'instrument_count': {
-            'random': "8",
-            'random-low': "4",
-            'random-high': "8",
-        },
-        'shuffle_nightmare_keys': {
-            'original_dungeon': '',
-            'own_dungeons': 'keysanity',
-            'own_world': 'keysanity',
-            'any_world': 'keysanity',
-            'different_world': 'keysanity',
-        },
-        'shuffle_small_keys': {
-            'original_dungeon': '',
-            'own_dungeons': 'keysanity',
-            'own_world': 'keysanity',
-            'any_world': 'keysanity',
-            'different_world': 'keysanity',
-        },
-        'shuffle_maps': {
-            'original_dungeon': false,
-            'own_dungeons': true,
-            'own_world': true,
-            'any_world': true,
-            'different_world': true,
-        },
-        'shuffle_compasses': {
-            'original_dungeon': false,
-            'own_dungeons': true,
-            'own_world': true,
-            'any_world': true,
-            'different_world': true,
-        },
-        'shuffle_stone_beaks': {
-            'original_dungeon': '',
-            'own_dungeons': 'keysanity',
-            'own_world': 'keysanity',
-            'any_world': 'keysanity',
-            'different_world': 'keysanity',
-        },
-        'shuffle_instruments': {
-            'vanilla': false,
-            'original_dungeon': true,
-            'own_dungeons': true,
-            'own_world': true,
-            'any_world': true,
-            'different_world': true,
-        },
-        'overworld': {
-            'open_mabe': true,
-            'normal': false,
-        }
-    };
 
-    for (const flag in slotData) {
-        if (!(flag in flagLookup)) {
-            continue;
-        }
-
-        let value = slotData[flag];
-
-        if (flag in valueLookup && value in valueLookup[flag]) {
-            value = valueLookup[flag][value]
-        }
-
-        if (value === 'true') {
-            value = true;
-        }
-        else if (value === 'false') {
-            value = false;
-        }
-
-        if (value === null) {
-            continue;
-        }
-
-        args[flagLookup[flag]] = value;
-    }
-
-    args['dungeon_maps'] = 'custom';
-    args['goal'] = String(args['goal']);
-    args['openmabe'] = args['openmabe'] === true;
-    args['prerelease'] = slotData.world_version && compareVersions(slotData.world_version, '13.2.8') >= 0;
+    Object.assign(args, slotDataToArgs(slotData));
 
     if ('gfxmod' in slotData) {
         let gfxPack = slotData.gfxmod.split('.')[0];
@@ -342,27 +229,6 @@ function processSlotDataMessage(message) {
     if ('server_address' in slotData) {
         archipelagoConnect(localSettings.apServer, localSettings.apSlot, localSettings.apPassword, slotData.game_name ?? 'Links Awakening DX');
     }
-}
-
-function compareVersions(a, b) {
-    const aParts = a.split('.').map(Number);
-    const bParts = b.split('.').map(Number);
-    const len = Math.max(aParts.length, bParts.length);
-
-    for (let i = 0; i < len; i++) {
-        const aPart = aParts[i] || 0;
-        const bPart = bParts[i] || 0;
-
-        if (aPart > bPart) {
-            return 1;
-        }
-
-        if (aPart < bPart) {
-            return -1;
-        }
-    }
-
-    return 0;
 }
 
 function processHandshAckMessage(message) {

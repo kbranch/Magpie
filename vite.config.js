@@ -26,5 +26,8 @@ export default defineConfig({
       ]
     }
   },
+  test: {
+    include: ['tests/js/**/*.test.js']
+  },
   publicDir: 'static',
 })
