@@ -87,7 +87,7 @@ function spoilAll() {
     }
 
     for (const entranceId in spoilerLog.entrances) {
-        if (!inOutEntrances() || !Entrance.isInside(entranceId)) {
+        if (!(inOutEntrances() && coupledEntrances()) || !Entrance.isInside(entranceId)) {
             spoilEntrance(entranceId, false);
         }
     }
@@ -108,25 +108,43 @@ function spoilEntrance(entranceId, housekeeping=true) {
         return;
     }
 
-    clearEntranceMapping(entranceId, false);
+    let target = spoilerLog.entrances[entranceId];
 
-    if (Entrance.isConnector(spoilerLog.entrances[entranceId])) {
-        connectOneEndConnector(entranceId, spoilerLog.entrances[entranceId], housekeeping);
+    if (entranceMap[entranceId] == target) {
+        return;
+    }
+
+    if (housekeeping) {
+        pushUndoState();
+    }
+
+    // Decoupled: only this entrance's own outgoing mapping is being replaced,
+    // whatever leads *into* it stays
+    if (coupledEntrances() || entranceId in entranceMap) {
+        clearEntranceMapping(entranceId, false);
+    }
+
+    if (coupledEntrances() && (target in entranceMap || target in reverseEntranceMap)) {
+        clearEntranceMapping(target, false);
+    }
+
+    if (!advancedER() && Entrance.isConnector(target)) {
+        connectOneEndConnector(entranceId, target, false);
     }
     else {
-        entranceMap[entranceId] = spoilerLog.entrances[entranceId];
+        connectEntrances(entranceId, target, false, false);
+        updateReverseMap();
 
-        if (inOutEntrances()) {
-            entranceMap[entranceMap[entranceId]] = entranceId;
-        }
-
-        saveEntrances();
-
-        if (housekeeping) {
-            closeAllTooltips();
-            refreshCheckList();
+        if (advancedER()) {
+            Connection.advancedErConnection([entranceId, target], 'overworld');
         }
     }
 
     updateReverseMap();
+    saveEntrances();
+
+    if (housekeeping) {
+        closeAllTooltips();
+        refreshCheckList();
+    }
 }
