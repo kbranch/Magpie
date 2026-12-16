@@ -106,6 +106,8 @@ vanillaIds = set()
 fishing_item = '0x2B1'
 trendy = 'Trendy Shop'
 mabe = 'Mabe Village'
+beach = 'Sword Beach'
+ghost_beach = 'Outside Ghost House'
 witch = "Witch's Hut"
 raft_game = '0x05C'
 d0_entrance = 'D0 Entrance'
@@ -209,12 +211,6 @@ def applyTrackerLogic(log):
     # Bomb as bush breaker
     log.requirements_settings.bush._OR__items.append(BOMB)
     log.requirements_settings.enemy_requirements["WIZROBE"]._OR__items.append(BOW)
-
-    # We're in good boy mode, these actually work with SWORD 2
-    if SWORD not in log.requirements_settings.bush._OR__items:
-        log.requirements_settings.bush._OR__children.append(COUNT(SWORD, 2))
-        log.requirements_settings.pit_bush._OR__children.append(COUNT(SWORD, 2))
-        log.requirements_settings.hit_switch._OR__children.append(COUNT(SWORD, 2))
 
     locs = {}
 
@@ -423,19 +419,23 @@ def buildLogic(args, worldSetup, requirements=None):
         locs[loc.friendlyName()] = loc
 
     # AP patch to turn the Mabe quarantine rocks into bushes
-    if args.openmabe:
+    if args.overworld == 'openmabe':
         locs[ukuku].connect(locs[mabe], log.requirements_settings.bush)
+    if args.overworld == 'openbeach':
+        locs[beach].connect(locs[ghost_beach], log.requirements_settings.bush)
 
     if args.ap_logic:
-        requirements.bush._OR__items.append(BOMB)
+        if args.logic != 'casual':
+            requirements.bush._OR__items.append(BOMB)
 
-        # AP doesn't let you jump down from D7 before it's opened
-        if d7_plateau in locs and d7_tower in locs:
-            towerLoc = locs[d7_tower]
-            plateauConnection = [x for x in towerLoc.connections if x[0].name == d7_plateau]
-            if plateauConnection:
-                plateauConnection = plateauConnection[0]
-                towerLoc.connections.remove(plateauConnection)
-                towerLoc.connections.append((plateauConnection[0], 'EAGLE_TOWER_OPENED'))
+        if not args.prerelease:
+            # AP doesn't let you jump down from D7 before it's opened
+            if d7_plateau in locs and d7_tower in locs:
+                towerLoc = locs[d7_tower]
+                plateauConnection = [x for x in towerLoc.connections if x[0].name == d7_plateau]
+                if plateauConnection:
+                    plateauConnection = plateauConnection[0]
+                    towerLoc.connections.remove(plateauConnection)
+                    towerLoc.connections.append((plateauConnection[0], 'EAGLE_TOWER_OPENED'))
     
     return log

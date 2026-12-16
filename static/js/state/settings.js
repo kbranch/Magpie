@@ -331,6 +331,14 @@ function fixArgs(args) {
         localSettings.graphicsPack = `/${args.gfxmod.split('.')[0]}`;
         delete args.gfxmod;
     }
+
+    if ('openmabe' in args) {
+        if (args.openmabe) {
+            args.overworld = 'openmabe';
+        }
+
+        delete args.openmabe;
+    }
 }
 
 function getState(addAp=true) {
