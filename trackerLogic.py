@@ -26,6 +26,9 @@ class VanillaHint(ItemInfo):
     def nameId(self):
         return self.id
 
+    def read(self, rom):
+        return self.id
+
 class LogicHint(ItemInfo):
     def __init__(self, name):
         self.name = name
