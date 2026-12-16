@@ -61,19 +61,21 @@ function on_vblank()
         if command == "VERSION" then
             -- 1.14 is the latest RetroArch release at the time of writing this, no other reason for choosing this here.
             -- "MESEN" is a special version string to say "yo we're mesen".
-            udp:sendto("MESEN-LADXR\n", msg_or_ip, port_or_nil)
+            -- Archipelago doesn't appreciate an alphanumeric version, so we use one that surely nobody else will use.
+            udp:sendto("1.69.420\n", msg_or_ip, port_or_nil)
         elseif command == "GET_STATUS" then
             local status = "PLAYING"
-            if client.ispaused() then
-                status = "PAUSED"
-            end
-
-            if emu.getsystemid() == "GBC" then
+            --if client.ispaused() then
+            --    status = "PAUSED"
+            --end
+            
+            local rominfo = emu.getRomInfo() -- name, path, fileSha1Hash
+            
+            if rominfo.name:lower():match('.gbc$') == ".gbc" then
                 -- Actual reply from RetroArch's API:
                 -- "GET_STATUS PLAYING game_boy,AP_62468482466172374046_P1_Lonk,crc32=3ecb7b6f"
                 -- CRC32 isn't readily available through the Lua API.
                 -- Nobody cares anyway so we don't either.
-                local rominfo = emu.getRomInfo() -- name, path, fileSha1Hash
 
                 udp:sendto(
                     "GET_STATUS " .. status .. " game_boy," ..
