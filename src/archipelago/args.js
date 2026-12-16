@@ -123,6 +123,9 @@ export const apValueLookup = {
         'global': true,
         'disabled': false,
     },
+    'owlsanity': {
+        'none': '',
+    }
 };
 
 export const ladxrFlagLookup = {
