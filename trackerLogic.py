@@ -108,6 +108,7 @@ trendy = 'Trendy Shop'
 mabe = 'Mabe Village'
 beach = 'Sword Beach'
 ghost_beach = 'Outside Ghost House'
+ghost_beach_chest = 'Sword Beach to Ghost House'
 witch = "Witch's Hut"
 raft_game = '0x05C'
 d0_entrance = 'D0 Entrance'
@@ -423,6 +424,7 @@ def buildLogic(args, worldSetup, requirements=None):
         locs[ukuku].connect(locs[mabe], log.requirements_settings.bush)
     if args.overworld == 'openbeach':
         locs[beach].connect(locs[ghost_beach], log.requirements_settings.bush)
+        locs[beach].connect(locs[ghost_beach_chest], log.requirements_settings.bush)
 
     if args.ap_logic:
         if args.logic != 'casual':
