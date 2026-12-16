@@ -238,7 +238,7 @@ function archipelagoConnect(server, slotName, password, gameName="Links Awakenin
                 archipelagoConnect(server, slotName, password, `${baseName} Beta`, false);
             }
         }
-        if (err.errors && err.errors.includes('InvalidSlot')) {
+        else if (err.errors && err.errors.includes('InvalidSlot') && tryAlternateName) {
             // When the slot is aliased, AP sends us the real slot name in parenthesis after the alias
             let matches = slotName.match(/\(([^)]+)\)$/);
             if (matches && matches.length > 1) {
