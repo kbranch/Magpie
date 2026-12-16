@@ -126,6 +126,10 @@ function receivedItems(items, index) {
     try {
         let apItems = {};
         for (const item of items) {
+            if (!(item.id in itemMap)) {
+                continue;
+            }
+
             let ladxItem = itemMap[item.id];
 
             if (!(ladxItem in apItems)) {
@@ -240,14 +244,17 @@ function archipelagoConnect(server, slotName, password, gameName="Links Awakenin
                 archipelagoConnect(server, slotName, password, `${baseName} Beta`, false);
             }
         }
-        else if (err.errors && err.errors.includes('InvalidSlot') && tryAlternateName) {
+        else if (err.errors && err.errors.includes('InvalidSlot')) {
             // When the slot is aliased, AP sends us the real slot name in parenthesis after the alias
             let matches = slotName.match(/\(([^)]+)\)$/);
             if (matches && matches.length > 1) {
                 slotName = matches[1];
+                archipelagoConnect(server, slotName, password, gameName);
             }
-
-            archipelagoConnect(server, slotName, password, gameName, false);
+            else {
+                console.error("Failed to connect to AP:", err);
+                alertModal("Archipelago Error", `Slot name '${slotName}' is not valid in the room running at '${server}'. Check whether your room has moved and that the slot name is correct.`);
+            }
         }
         else {
             console.error("Failed to connect to AP:", err);
