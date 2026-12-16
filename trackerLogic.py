@@ -382,6 +382,11 @@ def buildLogic(args, worldSetup, requirements=None):
         8: "hardhit_beetle",
     }
 
+    if args.ap_logic and args.prerelease:
+        # AP allows L1 shield for Evil Eagle
+        if args.logic in ('', 'casual'):
+            requirements.boss_requirements[6] = AND(OR(MAGIC_ROD, SWORD, HOOKSHOT), SHIELD)
+
     for boss, req in requirements.boss_requirements.items():
         newReq = req
         if type(req) == type(True):
