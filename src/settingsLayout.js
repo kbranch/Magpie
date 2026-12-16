@@ -1,5 +1,6 @@
 import { resetColors } from '@/moduleWrappers.js';
 import { SettingsItem } from '@/SettingsItem.js';
+import { ttsSpeak, ttsVoices } from '@/tts.js';
 
 const types = SettingsItem.types;
 
@@ -1450,7 +1451,7 @@ export function getLayout(args, argDescriptions, settings, graphicsDict, state) 
                             settingBase: 'settings',
                             settingName: 'ttsVoice',
                             options: Object.fromEntries(
-                                sortByKey(window.speechSynthesis.getVoices()
+                                sortByKey(ttsVoices.value
                                               .filter(x => x.lang.startsWith('en'))
                                           , x => x.name)
                                 .map(x => [x.name, x.name])
@@ -1459,13 +1460,7 @@ export function getLayout(args, argDescriptions, settings, graphicsDict, state) 
                         new SettingsItem({
                             title: 'Test',
                             type: types.button,
-                            action: () => {
-                                const utterThis = new SpeechSynthesisUtterance('This is a test, FEATHER, POWER_BRACELET');
-                                utterThis.voice = window.speechSynthesis.getVoices().find(x => x.name == state.settings.ttsVoice);
-                                utterThis.pitch = state.settings.ttsPitch / 10;
-                                utterThis.rate = state.settings.ttsRate / 10;
-                                window.speechSynthesis.speak(utterThis);
-                            },
+                            action: () => { ttsSpeak('This is a test, FEATHER, POWER_BRACELET', state.settings); },
                             maxWidth: true,
                         })
                     ],

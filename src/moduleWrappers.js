@@ -1,6 +1,7 @@
 import { debounce } from "./main";
 import { useAlertStore } from "./stores/alertStore";
 import { useStateStore } from "./stores/stateStore";
+import { ttsSpeak } from './tts.js';
 
 export let toggleCheck = window.toggleCheck
 export let $ = window.$;
@@ -93,6 +94,7 @@ export function initGlobals(data) {
     window.allowItems = Boolean(data.allowItems);
     window.keepQueryArgs = Boolean(data.keepQueryArgs);
     window.graphicsOptions = data.graphicsOptions;
+    window.ttsSpeak = ttsSpeak;
 
     if ('jsonSettingsOverrides' in data) {
         window.settingsOverrides = data.jsonSettingsOverrides;

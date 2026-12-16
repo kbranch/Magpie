@@ -89,14 +89,10 @@ function processItemMessage(message) {
         resetInventory();
     }
 
+    let speakableItems = message.items.filter(x => itemSpeakable(x));
     for (const item of message.items) {
-        let speakableItems = message.items.filter(x => itemSpeakable(x));
         if (localSettings.announceItems && message.diff && speakableItems.length <= 2 && itemSpeakable(item)) {
-            const speech = new SpeechSynthesisUtterance(`received ${item.id}`);
-            speech.voice = window.speechSynthesis.getVoices().find(x => x.name == localSettings.ttsVoice);
-            speech.pitch = localSettings.ttsPitch / 10;
-            speech.rate = localSettings.ttsRate / 10;
-            window.speechSynthesis.speak(speech);
+            window.ttsSpeak(`received ${item.id}`, localSettings);
         }
 
         addItem(item.id, item.qty, false, false);
