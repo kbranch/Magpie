@@ -360,6 +360,10 @@ function setStartLocation(entranceId) {
 
         entranceMap[entranceId] = startHouse;
         entranceMap[startHouse] = entranceId;
+
+        // Connect the old start house too since we know what it must be
+        entranceMap[Entrance.getOutside(startHouse)] = Entrance.getInside(entranceId);
+        entranceMap[Entrance.getInside(entranceId)] = Entrance.getOutside(startHouse);
     }
     else {
         if (startHouse in entranceMap) {
@@ -399,6 +403,12 @@ function clearEntranceMapping(entranceId, housekeeping=true, clearBackup=true) {
     if (args.entranceshuffle == 'none'
         && entranceMap[entranceId] == startHouse) {
         deleteMapping(startHouse, clearBackup);
+
+        if (args.randomstartlocation) {
+            // Delete what the original start house was connected to too
+            deleteMapping(Entrance.getOutside(startHouse), clearBackup);
+            deleteMapping(Entrance.getInside(entranceId), clearBackup);
+        }
     }
 
     if (Entrance.isConnected(entranceId)) {

@@ -53,7 +53,7 @@ function createNodes(map, mapName) {
 
         entrances = entrances.filter(x => !startLocations.includes(x));
         entrances.push(Entrance.connectedFrom(startHouse));
-        entrances.push(startHouse);
+        entrances.push(Entrance.getOutside(startHouse));
     }
 
     if (entrances.length > 0) {
