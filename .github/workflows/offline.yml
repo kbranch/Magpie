@@ -10,12 +10,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout all the submodules
-        uses: actions/checkout@v3
+        uses: actions/checkout@v7
         with:
           submodules: recursive
           fetch-depth: 0
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
       - name: Build Vue
-        run: npm install && npm run build
+        run: npm ci && npm run build
       - name: Remove cruft
         run: rm -rf LADXR/gfx node_modules
       - run: mkdir LADXR/gfx
@@ -26,7 +30,7 @@ jobs:
         run: echo build=`git rev-list --count HEAD` >> "$GITHUB_OUTPUT"
       - run: echo { \"build\":\"${{ steps.build.outputs.build }}\",\"version\":\"${{ steps.version.outputs.version }}\" } > version
       - name: Upload Magpie
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: magpie-source
           path: '.'
@@ -52,7 +56,7 @@ jobs:
       - run: cp ./dist/magpie-source/scripts/magpie.command ./dist/
       - run: chmod +x ./dist/magpie.command
       - name: Upload macOS artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: magpie-local-macos
           path: './dist/'
@@ -68,7 +72,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Download Magpie
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: magpie-source
           path: '.'
@@ -89,7 +93,7 @@ jobs:
         run: ${{ format('gh release upload {0} dist/magpie-local-linux.zip', github.ref_name) }}
 
       - name: Set up Python
-        uses: actions/setup-python@v4
+        uses: actions/setup-python@v7
         with:
           python-version: 3.12
       - run: pip install pytest pytest-md pytest-emoji
@@ -103,7 +107,7 @@ jobs:
     runs-on: windows-latest
     steps:
       - name: Download Magpie
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: magpie-source
           path: '.'
@@ -125,7 +129,7 @@ jobs:
         run: ${{ format('gh release upload {0} dist/magpie-local-windows.zip', github.ref_name) }}
 
       - name: Set up Python
-        uses: actions/setup-python@v4
+        uses: actions/setup-python@v7
         with:
           python-version: 3.12
       - run: pip install pytest pytest-md pytest-emoji
@@ -140,7 +144,7 @@ jobs:
     steps:
       - run: mkdir dist
       - name: Download Magpie
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: magpie-local-macos
           path: './dist'
@@ -149,7 +153,7 @@ jobs:
       - run: chmod +x ./dist/magpie.command
 
       - name: Set up Python
-        uses: actions/setup-python@v4
+        uses: actions/setup-python@v7
         with:
           python-version: 3.12
       - run: pip install pytest pytest-md pytest-emoji requests
@@ -163,7 +167,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Download Magpie
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: magpie-source
           path: '.'
@@ -184,7 +188,7 @@ jobs:
         run: ${{ format('gh release upload {0} dist/magpie-local-linux-ndi.zip', github.ref_name) }}
 
       - name: Set up Python
-        uses: actions/setup-python@v4
+        uses: actions/setup-python@v7
         with:
           python-version: '3.10'
       - run: pip install pytest pytest-md pytest-emoji
@@ -198,7 +202,7 @@ jobs:
     runs-on: windows-latest
     steps:
       - name: Download Magpie
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: magpie-source
           path: '.'
@@ -218,7 +222,7 @@ jobs:
         run: ${{ format('gh release upload {0} dist/magpie-local-windows-ndi.zip', github.ref_name) }}
 
       - name: Set up Python
-        uses: actions/setup-python@v4
+        uses: actions/setup-python@v7
         with:
           python-version: '3.10'
       - run: pip install pytest pytest-md pytest-emoji
