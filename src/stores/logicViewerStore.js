@@ -65,7 +65,7 @@ export const useLogicViewerStore = defineStore('logicViewer', () => {
             }
         }
 
-        console.log(JSON.stringify(connectionNodes));
+        // console.log(JSON.stringify(connectionNodes));
     });
 
     function clearNode() {

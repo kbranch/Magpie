@@ -33,6 +33,8 @@ async function getStateZip() {
     state.undos = getRecentUndos();
     state.spoilerLog = spoilerLog;
     state.locationHistory = locationHistory;
+    state.connectionLog = connectionLog;
+    state.consoleLog = consoleLog;
 
     state.undos.map(x => x.checkedChecks = [...x.checkedChecks]);
 

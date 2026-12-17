@@ -267,6 +267,15 @@ function processHandshAckMessage(message) {
     console.log('Sent request to send full autotracker inventory');
 }
 
+function logConnection(entry) {
+    entry.time = Date.now();
+    connectionLog.push(entry);
+
+    if (connectionLog.length > maxConnectionLogSize) {
+        connectionLog.splice(0, 1);
+    }
+}
+
 function connectToAutotracker() {
     if (!localSettings.enableAutotracking || typeof maxInventory == 'undefined' || typeof randomizedEntrances == 'undefined') {
         return;
@@ -284,12 +293,54 @@ function connectToAutotracker() {
             address += ':17026';
         }
 
-        autotrackerSocket = new WebSocket(`ws://${address}/`);
+        const url = `ws://${address}/`;
+        const attemptStart = performance.now();
+        let opened = false;
+        let errored = false;
 
-        autotrackerSocket.onopen = autotrackerConnected;
+        logConnection({
+            event: 'attempt',
+            url: url,
+            origin: location.origin,
+            userAgent: navigator.userAgent,
+        });
+
+        autotrackerSocket = new WebSocket(url);
+
+        autotrackerSocket.onopen = (event) => {
+            opened = true;
+
+            logConnection({
+                event: 'open',
+                ms: Math.round(performance.now() - attemptStart),
+            });
+
+            autotrackerConnected(event);
+        };
+
         autotrackerSocket.onmessage = (event) => processMessage(event.data);
-        autotrackerSocket.onerror = (event) => console.log(event);
+
+        autotrackerSocket.onerror = (event) => {
+            errored = true;
+
+            logConnection({
+                event: 'error',
+                afterOpen: opened,
+                ms: Math.round(performance.now() - attemptStart),
+            });
+        };
+
         autotrackerSocket.onclose = (event) => {
+            logConnection({
+                event: 'close',
+                code: event.code,
+                reason: event.reason,
+                wasClean: event.wasClean,
+                afterOpen: opened,
+                errored: errored,
+                ms: Math.round(performance.now() - attemptStart),
+            });
+
             if (localSettings.enableAutotracking) {
                 addAutotrackerMessage('Disconnected');
             }
@@ -299,8 +350,6 @@ function connectToAutotracker() {
             currentY = null;
 
             drawLocation();
-
-            console.log(event);
         };
     }
 }

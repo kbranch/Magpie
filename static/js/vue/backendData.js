@@ -267,6 +267,41 @@ function openMapBroadcastView() {
     window.open(rootPrefix + "/mapBroadcast", "_blank", "width=800, height=700");
 }
 
+function consoleLogString(arg) {
+    if (arg instanceof Error) {
+        return `${arg.name}: ${arg.message}\n${arg.stack}`;
+    }
+
+    if (typeof arg === 'object' && arg !== null) {
+        try {
+            return JSON.stringify(arg);
+        }
+        catch {
+            return Object.prototype.toString.call(arg);
+        }
+    }
+
+    return String(arg);
+}
+
+function logConsole(level, args) {
+    let text = Array.from(args, consoleLogString).join(' ');
+
+    if (text.length > maxConsoleLogEntrySize) {
+        text = text.slice(0, maxConsoleLogEntrySize) + '…';
+    }
+
+    consoleLog.push({
+        time: Date.now(),
+        level: level,
+        text: text,
+    });
+
+    if (consoleLog.length > maxConsoleLogSize) {
+        consoleLog.splice(0, consoleLog.length - maxConsoleLogSize);
+    }
+}
+
 function init() {
     if (!players) {
         players = [''];
@@ -284,6 +319,22 @@ function init() {
 
     window.addEventListener('error', errorHandler);
     window.addEventListener('unhandledrejection', errorHandler);
+
+    if (!console.magpieWrapped) {
+        console.magpieWrapped = true;
+        for (const level of ['log', 'info', 'warn', 'error', 'debug']) {
+            const originalConsole = console[level];
+
+            console[level] = function (...args) {
+                try {
+                    logConsole(level, args);
+                }
+                catch { }
+
+                return originalConsole.apply(console, args);
+            };
+        }
+    }
 
     modifyTooltipAllowList();
     initKnownItems();
